@@ -4,7 +4,7 @@
 # Skronk Menu Object
 #
 # Cooper Baker (c) 2024
-# http://nyquist.dev/skronk
+# http://nyquist.dev
 #-------------------------------------------------------------------------------
 
 
@@ -13,7 +13,6 @@
 #-------------------------------------------------------------------------------
 from .thread     import thread
 from .menus.net  import net
-from .menus.pd   import pd
 from .menus.rnbo import rnbo
 from .menus.stat import stat
 
@@ -38,14 +37,12 @@ class menu():
         # create pages
         self.net  = net ( system )
         self.stat = stat( system )
-        self.pd   = pd  ( system )
         self.rnbo = rnbo( system )
 
         # set up page navigation: nav( up, down, left, right )
         self.net.nav ( None, None, self.rnbo, self.stat )
-        self.stat.nav( None, None, self.net,  self.pd   )
-        self.pd.nav  ( None, None, self.stat, self.rnbo )
-        self.rnbo.nav( None, None, self.pd,   self.net  )
+        self.stat.nav( None, None, self.net,  self.rnbo )
+        self.rnbo.nav( None, None, self.stat, self.net  )
 
         # current active page
         self.page = self.stat

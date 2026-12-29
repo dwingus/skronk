@@ -4,7 +4,7 @@
 # Skronk RNBO Interface Object
 #
 # Cooper Baker (c) 2024
-# http://nyquist.dev/skronk
+# http://nyquist.dev
 #-------------------------------------------------------------------------------
 # pylint: disable = bare-except
 #-------------------------------------------------------------------------------
@@ -13,6 +13,7 @@
 #-------------------------------------------------------------------------------
 # imports
 #-------------------------------------------------------------------------------
+from time           import sleep
 from urllib.request import urlopen
 from json           import loads
 
@@ -37,6 +38,10 @@ class rainbow():
         self.patches = 0
 
         # tell rnbo skronk is listening so rnbo will send osc messages
+        self.register_listener()
+
+    # register_listener - subscribe skronk to rnbo osc broadcasts
+    def register_listener( self ):
         self.osc.send( '/rnbo/listeners/add', self.osc.in_ip + ':' + str( self.osc.in_port ) )
 
     # command - command handler
@@ -94,17 +99,25 @@ class rainbow():
             return 1
         return 0
 
-    # load - load a patch ( activates jack if inactive )
+    # load - cleanly unload existing patch, load new patch, and re-bind listener
     def load( self, patch ):
-        self.osc.send( '/rnbo/inst/control/load', [ 0, patch ]  )
+        if not patch :
+            return
+        if self.current_patch() != '' :
+            self.stop()
+            sleep( 0.25 )
+        self.osc.send( '/rnbo/inst/control/load', [ 0, patch ] )
+        sleep( 0.25 )
+        self.register_listener()
 
     # stop - unload a patch
     def stop( self ):
-        self.osc.send( '/rnbo/inst/control/unload', [ 'i', 0 ] )
+        self.osc.send( '/rnbo/inst/control/unload', 0 )
 
     # off - deactivate jack
     def off( self ):
         self.osc.send( '/rnbo/jack/active', 0 )
+
 
 #-------------------------------------------------------------------------------
 # sandbox

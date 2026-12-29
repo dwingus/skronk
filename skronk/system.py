@@ -21,7 +21,6 @@ from shutil     import which
 from logging    import disable, WARNING
 from .mcp3208   import mcp3208
 from .osc       import osc
-from .puredata  import puredata
 from .rainbow   import rainbow
 from .switch    import switch
 from .thread    import thread
@@ -51,15 +50,13 @@ class system():
         # disable warning logging to prevent pythonosc console spam
         disable( WARNING )
 
-        # check for pd and rnbo
-        self.has_pd   = which( '/usr/bin/pd' )
+        # check for rnbo
         self.has_rnbo = which( '/usr/bin/rnbooscquery' )
 
         # objects
         self.adc1  = mcp3208( 0, 0 )
         self.adc2  = mcp3208( 0, 1 )
         self.osc   = osc()
-        self.pd    = puredata()
         self.rnbo  = rainbow( self )
         self.sw    = switch()
         self.read  = thread( self.read_thread, 1 )
@@ -112,7 +109,6 @@ class system():
         self.osc.server.shutdown()
         self.event.stop()
         self.read.stop()
-        self.pd.stop()
         self.menu.stop()
         self.disp.shutdown()
         sys_exit()

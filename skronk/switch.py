@@ -21,7 +21,7 @@ from gpiod import Chip, LINE_REQ_DIR_IN
 class switch():
 
     # class-wide static gpio interface object
-    gpio = Chip( 'gpiochip4', Chip.OPEN_BY_NAME )
+    gpio = Chip( 'gpiochip0', Chip.OPEN_BY_NAME )
 
     # switch pins
     S1  = 5

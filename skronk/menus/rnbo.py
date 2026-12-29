@@ -2,18 +2,17 @@
 # rnbo.py
 #
 # Skronk Menu Page For RNBO
-# Load and stop RNBO patches
+# Top-anchored 4-row wheel-picker patch selector
+# SW1: scroll | SW2: load | SW3: STAT | SW4: NET | SW5-8: disabled
 #
 # Cooper Baker (c) 2024
-# http://nyquist.dev/skronk
+# http://nyquist.dev
 #-------------------------------------------------------------------------------
-
 
 #-------------------------------------------------------------------------------
 # imports
 #-------------------------------------------------------------------------------
 from .page import page
-
 
 #-------------------------------------------------------------------------------
 # rnbo class
@@ -22,71 +21,98 @@ class rnbo( page ):
     def __init__( self, system ):
         super().__init__( system )
 
-        # patch list scroll offset
-        self.offset = 0
+        # wheel selection index and sync flag
+        self.index  = 0
+        self.synced = False
 
-    # def tick( self ):
-    #     if self.system.pd.proc :
-    #         self.system.pd.stop
-    #     else :
-    #         self.system.rnbo.load( 'name' )
-
-    # draw page
-    def draw( self ):
-                        #  ....................
-                        #  RNBO_<12>3^.filename
-                        #  filename.5>>filename
-                        #  5.load....|.filename
-                        #  6.stop...4v.filename
-        self.write( 0, 0, 'RNBO_\x11\x01\x02\x10\x03\x00         ' )
-        self.write( 0, 1, '         \x05\x10\x10        ' )
-        self.write( 0, 2, '\x05 load    |         ' )
-        self.write( 0, 3, '\x06 stop   \x04\x07         ' )
+    # get_patches - return non-empty patch names
+    def get_patches( self ):
         self.system.rnbo.ls()
-        for i in range( self.system.rnbo.patches ):
-            if i == self.PAGE_ROWS :
-                break
-            self.write( 12, i, self.system.rnbo.patch[ ( i + self.offset ) % self.system.rnbo.patches ][ : 8 ] )
-        self.write( 0, 1, self.system.rnbo.current_patch()[ : 8 ] )
+        return [ p for p in self.system.rnbo.patch if p ]
+
+    # snap_to_active - set wheel to currently loaded patch
+    def snap_to_active( self, patches ):
+        active = self.system.rnbo.current_patch()
+        if active and active in patches :
+            self.index = patches.index( active )
+        elif patches :
+            self.index = self.index % len( patches )
+        else :
+            self.index = 0
+
+    # draw page - top-row active selection + 3 upcoming wheel rows
+    def draw( self ):
+        patches = self.get_patches()
+        count   = len( patches )
+
+        # snap to currently loaded patch when menu first opens
+        if not self.synced :
+            self.snap_to_active( patches )
+            self.synced = True
+
+        if count == 0 :
+            self.write( 0, 0, 'NO PATCHES'.center( 20 ) )
+            self.write( 0, 1, ' ' * 20 )
+            self.write( 0, 2, ' ' * 20 )
+            self.write( 0, 3, ' ' * 20 )
+        else :
+            self.index = self.index % count
+
+            # row 0: selected patch in ALL CAPS with solid block framing
+            curr_name = patches[ self.index ][ : 14 ].upper()
+            self.write( 0, 0, f'\xff\xff {curr_name.center( 14 )} \xff\xff' )
+
+            # rows 1-3: next 3 upcoming patches in the wheel
+            for row in range( 1, 4 ):
+                if count > row :
+                    item_name = patches[ ( self.index + row ) % count ][ : 16 ]
+                    self.write( 0, row, item_name.center( 20 ) )
+                else :
+                    self.write( 0, row, ' ' * 20 )
+
         self.display()
 
-    # sw1 - navigate left
+    # sw1 - roll wheel bottom-up (advance selection upward)
     def sw1( self, value ):
         if value :
-            self.left()
+            patches = self.get_patches()
+            if patches :
+                self.index = ( self.index + 1 ) % len( patches )
+                self.draw()
 
-    # sw2 - navigate right
+    # sw2 - load selected patch and exit menu
     def sw2( self, value ):
         if value :
-            self.right()
-
-    # sw3 - scroll up the patch list
-    def sw3( self, value ):
-        if value :
-            if self.system.rnbo.patches :
-                self.offset = ( self.offset + self.system.rnbo.patches - 1 ) % self.system.rnbo.patches
-                self.draw()
-
-    # sw4 - scroll down the patch list
-    def sw4( self, value ):
-        if value :
-            if self.system.rnbo.patches :
-                self.offset = ( self.offset + 1 ) % self.system.rnbo.patches
-                self.draw()
-
-    # sw5 - load patch
-    def sw5( self, value ):
-        if value :
-            if self.system.rnbo.patches :
-                self.system.rnbo.load( self.system.rnbo.patch[ ( self.offset + 1 ) % self.system.rnbo.patches ] )
+            patches = self.get_patches()
+            if patches :
+                self.system.rnbo.load( patches[ self.index ] )
+                self.synced = False
                 self.system.menu.toggle()
 
-    # sw6 - stop patch
-    def sw6( self, value ):
+    # sw3 - jump to STAT page
+    def sw3( self, value ):
         if value :
-            self.system.rnbo.stop()
-            self.draw()
+            self.synced = False
+            self.system.menu.set_page( self.system.menu.stat )
 
+    # sw4 - jump to NET page
+    def sw4( self, value ):
+        if value :
+            self.synced = False
+            self.system.menu.set_page( self.system.menu.net )
+
+    # sw5-8 - disabled
+    def sw5( self, value ):
+        pass
+
+    def sw6( self, value ):
+        pass
+
+    def sw7( self, value ):
+        pass
+
+    def sw8( self, value ):
+        pass
 
 #-------------------------------------------------------------------------------
 # eof

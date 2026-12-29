@@ -8,7 +8,6 @@
 # http://nyquist.dev/skronk
 #-------------------------------------------------------------------------------
 
-
 #-------------------------------------------------------------------------------
 # imports
 #-------------------------------------------------------------------------------
@@ -33,27 +32,42 @@ class stat( page ):
     # draw page
     def draw( self ):
         self.clear()
-                        #  ....................
-                        #  STAT____________<12>
-                        #  ....................
-                        #  cpu 99.9%.temp.99.9c
-                        #  mem 99.9%...........
-        self.write( 0, 0, 'STAT____________\x11\x01\x02\x10' )
+        self.write( 0, 0, 'STAT                ' )
         self.write( 0, 1, '                    ' )
         self.write( 0, 2, f'cpu { self.cpu.stat() }% temp { temp() }c' )
         self.write( 0, 3, f'mem { mem() }%           ' )
         self.display()
 
-    # sw1 - navigate left
+    # sw1 - jump to RNBO patch menu
     def sw1( self, value ):
         if value :
-            self.left()
+            self.system.menu.set_page( self.system.menu.rnbo )
 
-    # sw2 - navigate right
+    # sw2 - disabled on STAT
     def sw2( self, value ):
-        if value :
-            self.right()
+        pass
 
+    # sw3 - stay on STAT
+    def sw3( self, value ):
+        pass
+
+    # sw4 - jump to NET page
+    def sw4( self, value ):
+        if value :
+            self.system.menu.set_page( self.system.menu.net )
+
+    # sw5-8 - disabled
+    def sw5( self, value ):
+        pass
+
+    def sw6( self, value ):
+        pass
+
+    def sw7( self, value ):
+        pass
+
+    def sw8( self, value ):
+        pass
 
 #-------------------------------------------------------------------------------
 # eof

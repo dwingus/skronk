@@ -8,7 +8,6 @@
 # http://nyquist.dev/skronk
 #-------------------------------------------------------------------------------
 
-
 #-------------------------------------------------------------------------------
 # imports
 #-------------------------------------------------------------------------------
@@ -24,35 +23,46 @@ class net( page ):
     def __init__( self, system ):
         super().__init__( system )
 
-    # # tick callback
-    # def tick( self ):
-    #     self.draw()
-
     # draw page
     def draw( self ):
         self.clear()
-                        #  ....................
-                        #  NET_____________<12>
-                        #  000.000.000.000.....
-                        #  hostname.ssid.......
-                        #  00.00.00.00.00.00...
-        hostname_ssid = hostname() + ' @ ' + ssid()
-        self.write( 0, 0, 'NET_____________\x11\x01\x02\x10' )
-        self.write( 0, 1, ip( 'wlan0' ) )
+        hostname_ssid = ( hostname() + ' @ ' + ssid() )[ : 20 ]
+        self.write( 0, 0, 'NET                 ' )
+        self.write( 0, 1, ip( 'wlan0' ).strip().ljust( 20 ) )
         self.write( 0, 2, f'{hostname_ssid:20s}' )
-        self.write( 0, 3, mac( 'wlan0' ) )
+        self.write( 0, 3, mac( 'wlan0' ).strip().ljust( 20 ) )
         self.display()
 
-    # sw1 - navigate left
+    # sw1 - jump to RNBO patch menu
     def sw1( self, value ):
         if value :
-            self.left()
+            self.system.menu.set_page( self.system.menu.rnbo )
 
-    # sw2 - navigate right
+    # sw2 - disabled on NET
     def sw2( self, value ):
-        if value :
-            self.right()
+        pass
 
+    # sw3 - jump to STAT page
+    def sw3( self, value ):
+        if value :
+            self.system.menu.set_page( self.system.menu.stat )
+
+    # sw4 - stay on NET
+    def sw4( self, value ):
+        pass
+
+    # sw5-8 - disabled
+    def sw5( self, value ):
+        pass
+
+    def sw6( self, value ):
+        pass
+
+    def sw7( self, value ):
+        pass
+
+    def sw8( self, value ):
+        pass
 
 #-------------------------------------------------------------------------------
 # eof

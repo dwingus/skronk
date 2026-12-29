@@ -122,3 +122,24 @@ curl https://githubusercontent.com | bash
 - **Manual Run:** Stop the service first, then run `cd /home/pi/skronk && sudo python3 skronk.py` (press `Ctrl+C` to exit).
 - **Audio Devices:** Run `aplay -l` or `alsamixer` to inspect ALSA hardware outputs.
 
+
+
+markdown
+# Skronk Hat Firmware (RNBO Custom)
+
+Custom RNBO-centric branch (`rnbo-custom`) of `dwingus/skronk`.
+
+## Customizations
+
+- **`skronk/rainbow.py`**: Unloads active slot `0` cleanly and re-subscribes `127.0.0.1:1235` on every patch load.
+- **`skronk/menus/rnbo.py`, `stat.py`, `net.py`, `menu.py`**: Opens directly on the active RNBO patch in a 4-row wheel picker; **SW1** scrolls patches, **SW2** loads, **SW3** opens `STAT`, **SW4** opens `NET`, and **SW5–8** are disabled.
+- **`skronk/mcp3208.py`**: Independent per-channel 20-sample circular moving average with a `0.75`-step hysteresis deadband.
+- **`skronk/switch.py`**: Opens `pinctrl-rp1` via `Chip.OPEN_BY_LABEL` to handle Pi 5 GPIO renumbering.
+- **`skronk/system.py` & `osc.py`**: Removed unused Pure Data background processes and duplicate UDP traffic.
+
+## Quick Setup & Service Commands
+
+- **Install:** Run `install.sh` from the `rnbo-custom` branch of `dwingus/skronk` via `curl ... | bash` over SSH (`pi@<hostname>`).
+- **Update:** `/home/pi/skronk/skronk/scripts/update.sh`
+- **Service:** `sudo systemctl status|start|restart|stop skronk`
+- **Manual Run:** `cd /home/pi/skronk && sudo python3 skronk.py`

@@ -73,6 +73,7 @@ class menu():
         # grip it and flip it
         self.visible = not( self.visible )
         if self.visible :
+            self.page = self.rnbo
             self.page.tick()
             self.page.draw()
             self.system.disp.set_buffer( self.page.buffer )

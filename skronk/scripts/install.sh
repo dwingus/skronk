@@ -6,7 +6,7 @@
 #
 # 1. Follow skronk sd card flashing instructons in README.md
 # 2. Run this command from a fresh OS image to install skronk:
-# $  curl https://raw.githubusercontent.com/cooperbaker/skronk/refs/heads/main/skronk/scripts/install.sh | bash
+# $  curl https://raw.githubusercontent.com/dwingus/skronk/refs/heads/rnbo-custom/skronk/scripts/install.sh | bash
 #
 # Cooper Baker (c) 2024
 # http://nyquist.dev/skronk
@@ -41,7 +41,6 @@ echo ""
 sudo apt -y install jack_transport_link
 sudo apt -y install rnbo-runner-panel
 sudo apt -y install python3-smbus
-sudo apt -y install puredata
 sudo apt -y install git
 echo""
 
@@ -68,23 +67,11 @@ echo -e "\033[0m\033[1A"
 echo ""
 cd /home/pi
 sudo rm -rf skronk
-git clone --depth 1 https://github.com/cooperbaker/skronk /home/pi/skronk
+git clone --depth 1 -b rnbo-custom https://github.com/dwingus/skronk /home/pi/skronk
 chmod -v 755 ./skronk/skronk.py
 chmod -v 700 ./skronk/skronk/scripts/update.sh
 chmod -v 400 ./skronk/skronk/scripts/install.sh
 chmod -v 400 ./skronk/skronk/scripts/upload.command
-echo ""
-
-
-#-------------------------------------------------------------------------------
-# install skronk-pd patches to /home/pi/pd
-#-------------------------------------------------------------------------------
-echo -e "\033[1mInstalling Skronk Pd Patches..."
-echo -e "\033[0m\033[1A"
-echo ""
-cd /home/pi
-sudo rm -rf pd
-git clone --depth 1 https://github.com/cooperbaker/skronk-pd /home/pi/pd
 echo ""
 
 

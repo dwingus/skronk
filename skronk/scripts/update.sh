@@ -2,7 +2,7 @@
 #-------------------------------------------------------------------------------
 # update.sh
 #
-# Skronk Firmware Update Script
+# Skronk Firmware Update Script (dwingus/skronk rnbo-custom)
 #
 # Cooper Baker (c) 2024
 # http://nyquist.dev/skronk
@@ -40,6 +40,17 @@ chmod -v 755 ./skronk/skronk.py
 chmod -v 700 ./skronk/skronk/scripts/update.sh
 chmod -v 400 ./skronk/skronk/scripts/install.sh
 chmod -v 400 ./skronk/skronk/scripts/upload.command
+echo ""
+
+
+#-------------------------------------------------------------------------------
+# restart skronk service
+#-------------------------------------------------------------------------------
+echo -e "\033[1mRestarting Skronk Service..."
+echo -e "\033[0m\033[1A"
+echo ""
+sudo systemctl restart skronk.service
+sudo systemctl status skronk.service
 echo ""
 
 

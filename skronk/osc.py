@@ -25,15 +25,13 @@ class osc():
     # port config
     rnbo_port = 1234
     in_port   = 1235
-    pd_port   = 1236
     in_ip     = '127.0.0.1'
     out_ip    = in_ip
 
-    #constructor
+    # constructor
     def __init__( self ):
 
-        # clients
-        self.client_pd   = SimpleUDPClient( self.out_ip, self.pd_port )
+        # client
         self.client_rnbo = SimpleUDPClient( self.out_ip, self.rnbo_port )
 
         # server
@@ -45,7 +43,6 @@ class osc():
 
     # send - send a message
     def send( self, addr, val ):
-        self.client_pd.send_message( addr, val )
         self.client_rnbo.send_message( addr, val )
 
     # callback - set default message handler callback

@@ -1,4 +1,4 @@
-# Skronk Hat Firmware
+# Skronk Hat Firmware -- RNBO VERSION  (no Pd)
 
 <img src="https://nyquist.dev/skronk/lib/img/skronk.png" />
 
@@ -64,12 +64,14 @@
 # Notes
 ## Menus
 - Switch 17 toggles menu visibility
-- Bold numbers indicate active switches on menus\
-  *For example:* **<1 2>** *indicates left / right navigation with switches* **1** *and* **2**
+- button 1 - scroll through RNBO patches
+- button 2 - load selected RNBO patch
+- button 3 - show system STATS
+- button 4 - show network information
+- 
 ## Skronk RNBO Patches
 [https://github.com/cooperbaker/skronk-rnbo](https://github.com/cooperbaker/skronk-rnbo)
-## Skronk Pd Patches
-[https://github.com/cooperbaker/skronk-pd](https://github.com/cooperbaker/skronk-pd)
+
 ## Skronk service
 - display status\
   $ ```sudo systemctl status skronk```
@@ -106,18 +108,9 @@ Custom RNBO-focused fork of [cooperbaker/skronk](https://github.com "cooperbaker
 - **`skronk/menu.py` (RNBO-Only Navigation):** Removed the Pure Data (`pd`) menu page so the display cycles directly through **`NET` ↔ `STAT` ↔ `RNBO`**.
 - **`skronk/mcp3208.py` (Potentiometer Smoothing & Hysteresis):** Fixed the 20-sample circular moving-average buffer to track each ADC channel independently and added a `0.75`-step hysteresis deadband to stop idle pot jitter from jumping on the display.
 
-## Quick Install (`rnbo-custom`)
-
-1. Flash a Raspberry Pi 5 SD card with the official Cycling '74 RNBO Raspberry Pi OS image (`pi` user, SSH enabled, Wi-Fi configured).
-2. SSH into the Pi (`ssh pi@<hostname>`) and run the custom branch installer:
-
-```bash
-curl https://githubusercontent.com | bash
-```
-
 ## Hardware & Service Reference
 
-- **Menu Toggle:** Switch `17` toggles menu overlay visibility; Switches `1` and `2` navigate left/right between pages.
+- **Menu Toggle:** Switch `17` toggles menu overlay visibility; buttons 1-4 for pages.
 - **Service Control:** Use `sudo systemctl status|start|restart|stop skronk` to manage the background firmware service.
 - **Manual Run:** Stop the service first, then run `cd /home/pi/skronk && sudo python3 skronk.py` (press `Ctrl+C` to exit).
 - **Audio Devices:** Run `aplay -l` or `alsamixer` to inspect ALSA hardware outputs.

@@ -94,3 +94,31 @@
   $ ```aplay -l | awk -F \: '/,/{print $2}' | awk '{print $1}' | uniq```
 - termainal-based mixer\
   $ ```alsamixer```
+
+
+  # Skronk Hat Firmware (RNBO Custom Branch)
+
+Custom RNBO-focused fork of [cooperbaker/skronk](https://github.com "cooperbaker/skronk GitHub Repository") maintained on the `rnbo-custom` branch.
+
+## Customizations in `rnbo-custom`
+
+- **`skronk/rainbow.py` (Clean RNBO Patch Switching):** Fixed `stop()` to send integer `0` to `/rnbo/inst/control/unload`, updated `load()` to unload any active patch before loading the next one, and re-registered the UDP listener (`127.0.0.1:1235`) after each load so OSC routes and feedback stay intact across patch changes.
+- **`skronk/menu.py` (RNBO-Only Navigation):** Removed the Pure Data (`pd`) menu page so the display cycles directly through **`NET` ↔ `STAT` ↔ `RNBO`**.
+- **`skronk/mcp3208.py` (Potentiometer Smoothing & Hysteresis):** Fixed the 20-sample circular moving-average buffer to track each ADC channel independently and added a `0.75`-step hysteresis deadband to stop idle pot jitter from jumping on the display.
+
+## Quick Install (`rnbo-custom`)
+
+1. Flash a Raspberry Pi 5 SD card with the official Cycling '74 RNBO Raspberry Pi OS image (`pi` user, SSH enabled, Wi-Fi configured).
+2. SSH into the Pi (`ssh pi@<hostname>`) and run the custom branch installer:
+
+```bash
+curl https://githubusercontent.com | bash
+```
+
+## Hardware & Service Reference
+
+- **Menu Toggle:** Switch `17` toggles menu overlay visibility; Switches `1` and `2` navigate left/right between pages.
+- **Service Control:** Use `sudo systemctl status|start|restart|stop skronk` to manage the background firmware service.
+- **Manual Run:** Stop the service first, then run `cd /home/pi/skronk && sudo python3 skronk.py` (press `Ctrl+C` to exit).
+- **Audio Devices:** Run `aplay -l` or `alsamixer` to inspect ALSA hardware outputs.
+

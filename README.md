@@ -58,7 +58,7 @@
 - SSH into the pi\
   $ ```ssh pi@your_hostname```
 - Enter the following command\
-  $ ```curl https://raw.githubusercontent.com/cooperbaker/skronk/refs/heads/main/skronk/scripts/install.sh | bash```
+  $ ```curl https://raw.githubusercontent.com/dwingus/skronk/refs/heads/rnbo-custom/skronk/scripts/install.sh | bash```
 
 &nbsp;
 # Notes

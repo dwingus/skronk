@@ -7,7 +7,6 @@
 # http://nyquist.dev
 #-------------------------------------------------------------------------------
 
-
 #-------------------------------------------------------------------------------
 # imports
 #-------------------------------------------------------------------------------
@@ -15,7 +14,6 @@ from .thread     import thread
 from .menus.net  import net
 from .menus.rnbo import rnbo
 from .menus.stat import stat
-
 
 #-------------------------------------------------------------------------------
 # menu class
@@ -44,8 +42,8 @@ class menu():
         self.stat.nav( None, None, self.net,  self.rnbo )
         self.rnbo.nav( None, None, self.stat, self.net  )
 
-        # current active page
-        self.page = self.stat
+        # current active page (default to RNBO patch loader)
+        self.page = self.rnbo
 
         # visible flag
         self.visible = 0
@@ -89,7 +87,6 @@ class menu():
                 self.page.tick()
                 self.page.draw()
                 self.system.disp.set_buffer( self.page.buffer )
-
 
 #-------------------------------------------------------------------------------
 # eof

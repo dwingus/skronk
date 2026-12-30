@@ -124,7 +124,8 @@ Custom RNBO-centric branch (`rnbo-custom`) of `dwingus/skronk`.
 
 ## Customizations
 
-- **`skronk/rainbow.py`**: Unloads active slot `0` cleanly and re-subscribes `127.0.0.1:1235` on every patch load.
+- **`skronk/rainbow.py`**: Unloads active slot `0` cleanly, re-subscribes `127.0.0.1:1235` on every patch load, and queries `/rnbo/inst/0/params` via OSCQuery to sync ADC pickup targets on preset and patch loads.
+- **`skronk/takeover.py`, `skronk.py`, `skronk/system.py`**: Potentiometer Pickup / Soft Takeover ("Catch" / "Hook") prevents audible parameter jumps after preset or patch loads, displaying directional catch arrows (`K<N> >>> target (pos)` / `<<<`) and `HOOK` confirmation on 20×4 LCD Row 1.
 - **`skronk/menus/rnbo.py`, `stat.py`, `net.py`, `menu.py`**: Opens directly on the active RNBO patch in a 4-row wheel picker; **SW1** scrolls patches, **SW2** loads, **SW3** opens `STAT`, **SW4** opens `NET`, and **SW5–8** are disabled.
 - **`skronk/mcp3208.py`**: Independent per-channel 20-sample circular moving average with a `0.75`-step hysteresis deadband.
 - **`skronk/switch.py`**: Opens `pinctrl-rp1` via `Chip.OPEN_BY_LABEL` to handle Pi 5 GPIO renumbering.

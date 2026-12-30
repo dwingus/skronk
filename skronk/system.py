@@ -23,6 +23,7 @@ from .mcp3208   import mcp3208
 from .osc       import osc
 from .rainbow   import rainbow
 from .switch    import switch
+from .takeover  import takeover
 from .thread    import thread
 
 
@@ -56,9 +57,10 @@ class system():
         # objects
         self.adc1  = mcp3208( 0, 0 )
         self.adc2  = mcp3208( 0, 1 )
-        self.osc   = osc()
-        self.rnbo  = rainbow( self )
-        self.sw    = switch()
+        self.osc      = osc()
+        self.rnbo     = rainbow( self )
+        self.takeover = takeover( self )
+        self.sw       = switch()
         self.read  = thread( self.read_thread, 1 )
         self.event = thread( self.event_thread, 1 )
         self.disp  = None
@@ -106,6 +108,7 @@ class system():
 
     # shutdown - exit skronk
     def shutdown( self ):
+        self.takeover.stop()
         self.osc.server.shutdown()
         self.event.stop()
         self.read.stop()

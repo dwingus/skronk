@@ -39,9 +39,13 @@ skronk.menu = menu( skronk )
 # open sound control
 #-------------------------------------------------------------------------------
 # input addresses
-OSC_DISP = '/disp'  # display
-OSC_RNBO = '/rnbo'  # rnbo
-OSC_CMD  = '/cmd'   # command
+OSC_DISP   = '/disp'  # display
+OSC_RNBO   = '/rnbo'  # rnbo
+OSC_CMD    = '/cmd'   # command
+OSC_PRESET = (
+    '/rnbo/inst/0/presets/loaded',
+    '/rnbo/inst/control/sets/presets/loaded',
+)
 
 # output addresses
 OSC_SW  = '/sw/'    # switches
@@ -54,9 +58,10 @@ def osc_message( address, *args ):
     address, *args = skronk.rnbo.osc_format( address, *args )
 
     # route osc messages to command handlers
-    if   address == OSC_DISP : skronk.disp.command( *args )
-    elif address == OSC_RNBO : skronk.rnbo.command( *args )
-    elif address == OSC_CMD  : skronk.command( *args )
+    if   address == OSC_DISP   : skronk.disp.command( *args )
+    elif address == OSC_RNBO   : skronk.rnbo.command( *args )
+    elif address == OSC_CMD    : skronk.command( *args )
+    elif address in OSC_PRESET : skronk.takeover.sync_async( delay = 0.03, mute_during_sync = False, retry_delays = [ 0.20 ] )
 
 # set osc message callback
 skronk.osc.callback( osc_message )
@@ -81,7 +86,9 @@ skronk.sw.callback = sw_event
 #-------------------------------------------------------------------------------
 # adc event handler callback
 def adc_event( channel, value ):
-    skronk.osc.send( OSC_ADC + str( channel ), value )
+    value = skronk.takeover.process( channel, value )
+    if value is not None :
+        skronk.osc.send( OSC_ADC + str( channel ), value )
 
 # adc1 event handler callback
 def adc1_event( channel, value ):
@@ -94,6 +101,9 @@ def adc2_event( channel, value ):
 # set adc callbacks
 skronk.adc1.callback = adc1_event
 skronk.adc2.callback = adc2_event
+
+# arm pickup takeover against initial loaded RNBO patch
+skronk.takeover.schedule_boot_sync()
 
 
 #-------------------------------------------------------------------------------

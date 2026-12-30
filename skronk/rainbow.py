@@ -65,7 +65,7 @@ class rainbow():
         self.patches = 0
         self.patch   = []
         try :
-            json = loads( urlopen( self.url + '/rnbo/patchers' ).read() )
+            json = loads( urlopen( self.url + '/rnbo/patchers', timeout = 1.0 ).read() )
             for name in json[ 'CONTENTS' ]:
                 self.patch.append( name )
             self.patch.sort( key = lambda x:x[ 0 ] )
@@ -79,7 +79,7 @@ class rainbow():
     # current_patch - return current patch name string
     def current_patch( self ):
         try :
-            json = loads( urlopen( self.url + '/rnbo/inst/0/name' ).read() )
+            json = loads( urlopen( self.url + '/rnbo/inst/0/name', timeout = 1.0 ).read() )
             return json[ 'VALUE' ]
         except:
             return ''
@@ -91,7 +91,7 @@ class rainbow():
     # active - report state of rnbo/jack
     def active( self ):
         try :
-            json = loads( urlopen( self.url + '/rnbo/jack/active' ).read() )
+            json = loads( urlopen( self.url + '/rnbo/jack/active', timeout = 1.0 ).read() )
             state = json[ 'TYPE' ]
         except :
             state = 'F'

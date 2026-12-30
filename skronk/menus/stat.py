@@ -56,10 +56,12 @@ class stat( page ):
         if value :
             self.system.menu.set_page( self.system.menu.net )
 
-    # sw5-8 - disabled
+    # sw5 - jump to REC page
     def sw5( self, value ):
-        pass
+        if value :
+            self.system.menu.set_page( self.system.menu.rec )
 
+    # sw6-8 - disabled
     def sw6( self, value ):
         pass
 

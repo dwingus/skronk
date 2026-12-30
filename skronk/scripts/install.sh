@@ -39,6 +39,7 @@ echo -e "\033[1mInstalling Packages..."
 echo -e "\033[0m\033[1A"
 echo ""
 sudo apt -y install jack_transport_link
+sudo apt -y install jack-capture
 sudo apt -y install rnbo-runner-panel
 sudo apt -y install python3-smbus
 sudo apt -y install git

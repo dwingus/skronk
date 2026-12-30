@@ -51,10 +51,12 @@ class net( page ):
     def sw4( self, value ):
         pass
 
-    # sw5-8 - disabled
+    # sw5 - jump to REC page
     def sw5( self, value ):
-        pass
+        if value :
+            self.system.menu.set_page( self.system.menu.rec )
 
+    # sw6-8 - disabled
     def sw6( self, value ):
         pass
 

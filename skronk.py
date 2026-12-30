@@ -68,11 +68,8 @@ skronk.osc.callback( osc_message )
 # define switch event handler callback
 def sw_event( channel, value ):
 
-    # give events to menu
-    skronk.menu.sw_event( channel, value )
-
-    # only send osc messages if menu is not visible
-    if not skronk.menu.visible :
+    # give events to menu; only send osc if menu did not consume the event
+    if not skronk.menu.sw_event( channel, value ) :
         skronk.osc.send( OSC_SW + str( channel ), value )
 
 # set switch callback

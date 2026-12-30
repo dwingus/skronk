@@ -12,6 +12,7 @@
 #-------------------------------------------------------------------------------
 from .thread     import thread
 from .menus.net  import net
+from .menus.rec  import rec
 from .menus.rnbo import rnbo
 from .menus.stat import stat
 
@@ -36,11 +37,13 @@ class menu():
         self.net  = net ( system )
         self.stat = stat( system )
         self.rnbo = rnbo( system )
+        self.rec  = rec ( system )
 
         # set up page navigation: nav( up, down, left, right )
         self.net.nav ( None, None, self.rnbo, self.stat )
         self.stat.nav( None, None, self.net,  self.rnbo )
         self.rnbo.nav( None, None, self.stat, self.net  )
+        self.rec.nav ( None, None, self.net,  self.rnbo )
 
         # current active page (default to RNBO patch loader)
         self.page = self.rnbo
@@ -48,32 +51,50 @@ class menu():
         # visible flag
         self.visible = 0
 
+        # switches pressed while menu was open (suppress release bleed-through)
+        self._suppressed = set()
+
         # page tick() thread
         self.tick_thread = thread( self.tick, self.TICK_MSEC )
 
     # tick - threaded callback to run visible page tick() method
     def tick( self ):
+        self.rec.poll()
         if self.visible :
             self.page.tick()
 
-    # stop - stop the tick thread
+    # stop - stop the tick thread and finalize any active recording
     def stop( self ):
         self.tick_thread.stop()
+        self.rec.stop_recording()
 
-    # sw_event - switch event callback handler
+    # sw_event - switch event callback handler (returns True if consumed by menu)
     def sw_event( self, channel, value ):
-        if ( channel == self.MENU_SWITCH ) and value :
-            self.toggle()
-        # only give events to page if menu is visible
-        if self.visible and ( channel != self.MENU_SWITCH ) :
+        if channel == self.MENU_SWITCH :
+            if value :
+                self.toggle()
+            return True
+
+        if self.visible :
+            if value :
+                self._suppressed.add( channel )
+            else :
+                self._suppressed.discard( channel )
             self.page.sw_event( channel, value )
+            return True
+
+        if ( not value ) and ( channel in self._suppressed ) :
+            self._suppressed.discard( channel )
+            return True
+
+        return False
 
     # toggle - activate / deactivate the page
     def toggle( self ):
         # grip it and flip it
         self.visible = not( self.visible )
         if self.visible :
-            self.page = self.rnbo
+            self.page = self.rec if self.rec.is_recording() else self.rnbo
             self.page.tick()
             self.page.draw()
             self.system.disp.set_buffer( self.page.buffer )

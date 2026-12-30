@@ -161,6 +161,16 @@ class display():
                     0b00000 ,
                     0b00000 ]
 
+    REC_DOT       = '\x06'
+    REC_DOT_BYTES = [  0b00000 ,
+                       0b01110 ,
+                       0b11111 ,
+                       0b11111 ,
+                       0b11111 ,
+                       0b01110 ,
+                       0b00000 ,
+                       0b00000 ]
+
 
     #---------------------------------------------------------------------------
     # constructor
@@ -172,6 +182,9 @@ class display():
 
         self.spin           = True
         self.update         = False
+        self.rec_indicator  = False
+        self._rec_blink_on  = False
+        self.REC_BLINK_SEC  = 0.8
         self.type           = type
         self.fps            = 1 / fps
         self.rows           = rows
@@ -198,7 +211,7 @@ class display():
         self.store_glyph( 3, self.S3_BYTES )
         self.store_glyph( 4, self.S4_BYTES )
         self.store_glyph( 5, self.S5_BYTES )
-        self.store_glyph( 6, self.S6_BYTES )
+        self.store_glyph( 6, self.REC_DOT_BYTES )
 
         stack_size( 65536 )
         Thread( target = self.run, name = 'display' ).start()
@@ -266,14 +279,30 @@ class display():
         self.draw_buffer = buffer
         self.update = True
 
+    # set_rec_indicator - toggle slowly blinking upper-right recording dot
+    def set_rec_indicator( self, active ):
+        self.rec_indicator = bool( active )
+        if not self.rec_indicator :
+            self._rec_blink_on = False
+        self.update = True
+
     # run - character buffer draw thread callback at fps interval
     def run( self ):
         start_time = 0
         while self.spin:
             start_time = clock_gettime( CLOCK_MONOTONIC )
+            # slowly blink recording dot on patch control screen (upper-right)
+            if self.rec_indicator and ( self.draw_buffer is self.buffer ) :
+                blink_on = ( int( start_time / self.REC_BLINK_SEC ) % 2 ) == 0
+                if blink_on != self._rec_blink_on :
+                    self._rec_blink_on = blink_on
+                    self.update = True
             if self.update:
                 self.update = False
                 buffer = str( self.draw_buffer.buffer )
+                if self.rec_indicator and self._rec_blink_on and ( self.draw_buffer is self.buffer ) :
+                    idx = self.cols - 1
+                    buffer = buffer[ 0 : idx ] + self.REC_DOT + buffer[ idx + 1 : ]
                 # 4 row lcd needs interleaved rows
                 if ( self.rows == 4 ) and ( self.type == self.LCD ) :
                     buffer = buffer[ 0 : 20 ] + buffer[ 40 : 60 ] + buffer[ 20 : 40 ] + buffer[ 60 : 80 ]

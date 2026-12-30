@@ -3,7 +3,7 @@
 #
 # Skronk Menu Page For RNBO
 # Top-anchored 4-row wheel-picker patch selector
-# SW1: scroll | SW2: load | SW3: STAT | SW4: NET | SW5-8: disabled
+# SW1: scroll | SW2: load | SW3: STAT | SW4: NET | SW5: REC | SW6-8: disabled
 #
 # Cooper Baker (c) 2024
 # http://nyquist.dev
@@ -101,10 +101,13 @@ class rnbo( page ):
             self.synced = False
             self.system.menu.set_page( self.system.menu.net )
 
-    # sw5-8 - disabled
+    # sw5 - jump to REC page
     def sw5( self, value ):
-        pass
+        if value :
+            self.synced = False
+            self.system.menu.set_page( self.system.menu.rec )
 
+    # sw6-8 - disabled
     def sw6( self, value ):
         pass
 

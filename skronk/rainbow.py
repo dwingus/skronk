@@ -38,6 +38,7 @@ class rainbow():
         # patches and presets
         self.patch   = []
         self.patches = 0
+        self.online  = False
 
         # tell rnbo skronk is listening so rnbo will send osc messages
         self.register_listener()
@@ -45,6 +46,17 @@ class rainbow():
     # register_listener - subscribe skronk to rnbo osc broadcasts
     def register_listener( self ):
         self.osc.send( '/rnbo/listeners/add', self.osc.in_ip + ':' + str( self.osc.in_port ) )
+
+    # disable_auto_start - prevent rnbooscquery from reloading the last patch on boot
+    def disable_auto_start( self ):
+        self.osc.send( '/rnbo/config/auto_start_last', False )
+
+    # boot_silent - disable auto-start and unload any auto-loaded boot patch
+    def boot_silent( self ):
+        self.register_listener()
+        self.disable_auto_start()
+        if self.current_patch() != '' :
+            self.stop()
 
     # command - command handler
     def command( self, *args ):
@@ -68,6 +80,7 @@ class rainbow():
         self.patch   = []
         try :
             json = loads( urlopen( self.url + '/rnbo/patchers', timeout = 1.0 ).read() )
+            self.online = True
             for name in json[ 'CONTENTS' ]:
                 self.patch.append( name )
             self.patch.sort( key = lambda x:x[ 0 ] )
@@ -75,7 +88,8 @@ class rainbow():
                 self.patch.append( '' )
             self.patches = len( self.patch )
         except :
-            self.patch = []
+            self.online  = False
+            self.patch   = []
             self.patches = 0
 
     # current_patch - return current patch name string
@@ -223,6 +237,8 @@ class rainbow():
     # stop - unload a patch
     def stop( self ):
         self.osc.send( '/rnbo/inst/control/unload', 0 )
+        if getattr( self.system, 'takeover', None ) :
+            self.system.takeover.clear()
 
     # off - deactivate jack
     def off( self ):

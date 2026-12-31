@@ -89,6 +89,13 @@ class menu():
 
         return False
 
+    # open - show menu directly on the specified page (default: RNBO)
+    def open( self, page = None ):
+        self.page = page if page else self.rnbo
+        self.page.draw()
+        self.system.disp.set_buffer( self.page.buffer )
+        self.visible = 1
+
     # toggle - activate / deactivate the page
     def toggle( self ):
         # grip it and flip it

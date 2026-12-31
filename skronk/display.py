@@ -21,7 +21,6 @@ from threading import stack_size, Thread
 from time import sleep, clock_gettime, CLOCK_MONOTONIC
 from smbus2 import SMBus
 from .buffer import buffer
-from .utility import hello, goodbye
 
 
 #-------------------------------------------------------------------------------
@@ -215,7 +214,6 @@ class display():
 
         stack_size( 65536 )
         Thread( target = self.run, name = 'display' ).start()
-        hello( self )
 
     # command - command handler
     def command( self, *args ):
@@ -313,13 +311,13 @@ class display():
 
     # shutdown - stop draw thread and turn off display
     def shutdown( self ):
-        goodbye( self )
-        sleep( 0.5 )
         self.spin = False
+        sleep( 0.05 )
         if self.type == 'lcd'  :
             self.backlight_off()
         if self.type == 'oled' :
             self.brightness( 0 )
+        self.clear_disp()
         self.clear()
         self.off()
 
@@ -595,14 +593,15 @@ class display():
         self.entry_mode_cmd = self.LCD_DISPLAY_LEFT_TO_RIGHT | self.LCD_DISPLAY_SHIFT_OFF
         self.cmd( self.LCD_ENTRY_MODE | self.entry_mode_cmd )
 
-        # clear the display
+        # clear hardware DDRAM and buffer
+        self.clear_disp()
         self.clear()
         self.home()
 
     # init_lcd - initialize the lcd display
     def init_lcd( self ):
         sleep(.100)                                 # wait for lcd to power up
-        data = self.backlight_ctl                   # set all of the outputs on the PCA8574 chip to 0, except the backlight bit if on
+        self.backlight_ctl = self.LCD_BACKLIGHT_OFF # keep dark until DDRAM is cleared
         self.lcd_byte( self.backlight_ctl )
         sleep( 1 )
         data = 0x30 | self.backlight_ctl            # put lcd in 4 bit mode
@@ -644,9 +643,11 @@ class display():
         self.entry_mode_cmd = self.LCD_DISPLAY_LEFT_TO_RIGHT | self.LCD_DISPLAY_SHIFT_OFF
         self.cmd( self.LCD_ENTRY_MODE | self.entry_mode_cmd )
 
-        # clear the display
+        # clear hardware DDRAM and turn backlight on cleanly
+        self.clear_disp()
         self.clear()
         self.home()
+        self.backlight_on()
 
 
 #-------------------------------------------------------------------------------

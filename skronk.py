@@ -102,8 +102,10 @@ def adc2_event( channel, value ):
 skronk.adc1.callback = adc1_event
 skronk.adc2.callback = adc2_event
 
-# arm pickup takeover against initial loaded RNBO patch
-skronk.takeover.schedule_boot_sync()
+# boot into silence and open directly on the RNBO patch select menu
+skronk.disp.write( 0, 1, 'NO PATCH LOADED'.center( 20 ) )
+skronk.disp.write( 0, 2, 'Press MENU to load'.center( 20 ) )
+skronk.menu.open( skronk.menu.rnbo )
 
 
 #-------------------------------------------------------------------------------

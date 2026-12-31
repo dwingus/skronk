@@ -124,9 +124,10 @@ Custom RNBO-centric branch (`rnbo-custom`) of `dwingus/skronk`.
 
 ## Customizations
 
-- **`skronk/rainbow.py`**: Unloads active slot `0` cleanly, re-subscribes `127.0.0.1:1235` on every patch load, and queries `/rnbo/inst/0/params` via OSCQuery to sync ADC pickup targets on preset and patch loads.
+- **`skronk/rainbow.py`**: Unloads active slot `0` cleanly, re-subscribes `127.0.0.1:1235` on every patch load, disables `rnbooscquery` auto-start (`/rnbo/config/auto_start_last False`) for silent boots, and queries `/rnbo/inst/0/params` via OSCQuery to sync ADC pickup targets on preset and patch loads.
 - **`skronk/takeover.py`, `skronk.py`, `skronk/system.py`**: Potentiometer Pickup / Soft Takeover ("Catch" / "Hook") prevents audible parameter jumps after preset or patch loads, displaying directional catch arrows (`K<N> >>> target (pos)` / `<<<`) and `HOOK` confirmation on 20×4 LCD Row 1.
-- **`skronk/menus/rnbo.py`, `stat.py`, `net.py`, `menu.py`**: Opens directly on the active RNBO patch in a 4-row wheel picker; **SW1** scrolls patches, **SW2** loads, **SW3** opens `STAT`, **SW4** opens `NET`, and **SW5–8** are disabled.
+- **`skronk/menus/rnbo.py`, `stat.py`, `net.py`, `rec.py`, `menu.py`**: Boots silently straight into the RNBO 4-row patch wheel picker (with an animated `"Starting PiSynth..."` loading screen while waiting for `rnbooscquery` on cold boot); **SW1** scrolls patches, **SW2** loads, **SW3** opens `STAT`, **SW4** opens `NET`, **SW5** opens `REC`, and **SW6–8** are disabled.
+- **`skronk/display.py`**: Removed startup `Hello` and shutdown `Goodbye` splash screens and clears hardware HD44780 DDRAM before turning the backlight on so restarts and reboots never flash stale text.
 - **`skronk/mcp3208.py`**: Independent per-channel 20-sample circular moving average with a `0.75`-step hysteresis deadband.
 - **`skronk/switch.py`**: Opens `pinctrl-rp1` via `Chip.OPEN_BY_LABEL` to handle Pi 5 GPIO renumbering.
 - **`skronk/system.py` & `osc.py`**: Removed unused Pure Data background processes and duplicate UDP traffic.
